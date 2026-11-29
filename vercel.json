@@ -37,6 +37,10 @@
       "destination": "/apps/business/business-profile.html"
     },
     {
+      "source": "/business-identity-section.html",
+      "destination": "/apps/business/business-identity-section.html"
+    },
+    {
       "source": "/business-network.html",
       "destination": "/apps/business/business-network.html"
     },
