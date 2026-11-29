@@ -330,24 +330,6 @@ html[data-vt-theme="dark"] .card,html[data-vt-theme="dark"] .settings-card,html[
     const skip=document.createElement('button');skip.type='button';skip.className='vt-theme-dismiss';skip.textContent='Use my device setting for now';skip.addEventListener('click',()=>{apply('system');try{localStorage.setItem('vt_theme_onboarding_seen_v1','1')}catch(_){};overlay.remove()});
     box.append(h,p,choices,skip);overlay.appendChild(box);document.body.appendChild(overlay);
   }
-  function settingsControl() {
-    if(document.getElementById('vt-appearance-card'))return;
-    const main=document.querySelector('main,[role="main"],[data-settings-page],.settings-page');
-    if(!main)return;
-    const text=(main.textContent||'').toLowerCase();
-    const looksLikeSettings=/business settings|business profile|account settings|notification settings|security settings/.test(text);
-    if(!looksLikeSettings && !main.querySelector('[data-settings-section],.settings-card'))return;
-    const sections=Array.from(main.querySelectorAll('section,[data-settings-section],.settings-card'));
-    const identity=sections.find(s=>/business identity|business profile/.test((s.textContent||'').toLowerCase()));
-    const payment=sections.find(s=>/payments/.test((s.textContent||'').slice(0,100)));
-    const card=document.createElement('section');card.id='vt-appearance-card';card.className='vt-appearance-card';
-    const h=document.createElement('h2');h.textContent='Appearance';const p=document.createElement('p');p.textContent='Choose whether ValoraTap follows your phone or uses a fixed theme on this device.';
-    const label=document.createElement('label');label.htmlFor='vt-theme-select';label.textContent='Theme preference';
-    const select=document.createElement('select');select.id='vt-theme-select';select.setAttribute('data-vt-theme-select','');
-    [['system','Follow device settings'],['light','Always light'],['dark','Always dark']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;select.appendChild(o)});
-    select.addEventListener('change',()=>apply(select.value));card.append(h,p,label,select);
-    if(identity&&identity.parentNode)identity.after(card);else if(payment&&payment.parentNode)main.insertBefore(card,payment);else main.prepend(card);
-  }
-  function init(){const p=read();apply(p||'system');settingsControl();const observer=new MutationObserver(()=>settingsControl());observer.observe(document.body,{childList:true,subtree:true});if(!/\/invoice\.html$/i.test(location.pathname))onboarding();if(media?.addEventListener)media.addEventListener('change',()=>{if(read()==='system')apply('system')});else if(media?.addListener)media.addListener(()=>{if(read()==='system')apply('system')})}
+  function init(){const p=read();apply(p||'system');if(!/\/invoice\.html$/i.test(location.pathname))onboarding();if(media?.addEventListener)media.addEventListener('change',()=>{if(read()==='system')apply('system')});else if(media?.addListener)media.addListener(()=>{if(read()==='system')apply('system')})}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
