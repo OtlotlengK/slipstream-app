@@ -11,6 +11,7 @@ type LineItem = { description: string; quantity: number; unit_price: number };
 export default function InvoicesScreen() {
   const [rows, setRows] = useState<Invoice[]>([]);
   const [catalogue, setCatalogue] = useState<CatalogueItem[]>([]);
+  const [currency, setCurrency] = useState("ZAR");
   const [customer, setCustomer] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -27,16 +28,19 @@ export default function InvoicesScreen() {
     setLoading(true);
     const { data: { user }, error: authError } = await supabase.auth.getUser();
     if (authError || !user) { setLoading(false); Alert.alert("Session expired", "Please sign in again."); return; }
-    const [invoiceResult, catalogueResult] = await Promise.all([
+    const [invoiceResult, catalogueResult, profileResult] = await Promise.all([
       supabase.from("invoices").select("id,invoice_no,customer_name,total,currency,status,issue_date,due_date")
         .eq("merchant_id", user.id).order("created_at", { ascending: false }).limit(50),
       supabase.from("merchant_catalogue_items").select("id,item_type,name,unit_price")
         .eq("merchant_id", user.id).eq("is_active", true).order("name", { ascending: true }),
+      supabase.from("business_profiles").select("currency_code").eq("merchant_id", user.id).maybeSingle(),
     ]);
     if (invoiceResult.error) Alert.alert("Invoices unavailable", invoiceResult.error.message);
     else setRows((invoiceResult.data ?? []) as Invoice[]);
     if (catalogueResult.error) Alert.alert("Catalogue unavailable", catalogueResult.error.message);
     else setCatalogue((catalogueResult.data ?? []) as CatalogueItem[]);
+    if (profileResult.error) Alert.alert("Business currency unavailable", profileResult.error.message);
+    else setCurrency(profileResult.data?.currency_code?.toUpperCase() || "ZAR");
     setLoading(false);
   }, []);
   useEffect(() => { void load(); }, [load]);
@@ -67,7 +71,8 @@ export default function InvoicesScreen() {
       if (!user) throw new Error("Your session has expired. Please sign in again.");
       const publicToken = Array.from(Crypto.getRandomBytes(32))
         .map(byte => byte.toString(16).padStart(2, "0")).join("");
-      const issueDate = new Date().toISOString().slice(0, 10);
+      const now = new Date();
+      const issueDate = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-");
       const { data, error } = await supabase.rpc("create_invoice", {
         p_customer_name: customer.trim(),
         p_customer_email: email.trim() || null,
@@ -80,7 +85,7 @@ export default function InvoicesScreen() {
         p_discount_amount: 0,
         p_notes: notes.trim() || null,
         p_public_token: publicToken,
-        p_currency: "ZAR",
+        p_currency: currency,
       });
       if (error) throw error;
       const created = data as { id?: string; invoice_no?: string; total?: number; currency?: string } | null;
@@ -104,28 +109,28 @@ export default function InvoicesScreen() {
       <TextInput value={phone} onChangeText={setPhone} placeholder="Customer phone (optional)" placeholderTextColor="#8290A4" keyboardType="phone-pad" style={styles.input} />
 
       {catalogue.length > 0 && <>
-        <Text style={styles.subhead}>Choose from your shared catalogue</Text>
+        <Text style={styles.subhead}>Choose from your shared catalogue · {currency}</Text>
         {catalogue.map(item => <Pressable key={item.id} onPress={() => addLine(item.name, Number(item.unit_price))} style={styles.catalogueItem}>
           <View style={{ flex: 1 }}><Text style={styles.itemName}>{item.name}</Text><Text style={styles.itemType}>{item.item_type.toUpperCase()}</Text></View>
-          <Text style={styles.price}>R {Number(item.unit_price).toFixed(2)}  +</Text>
+          <Text style={styles.price}>{currency} {Number(item.unit_price).toFixed(2)}  +</Text>
         </Pressable>)}
       </>}
 
       <Text style={styles.subhead}>Add a custom line item</Text>
       <TextInput value={itemName} onChangeText={setItemName} placeholder="Product or service description" placeholderTextColor="#8290A4" style={styles.input} />
       <View style={styles.row}>
-        <TextInput value={itemPrice} onChangeText={setItemPrice} placeholder="Unit price (R)" placeholderTextColor="#8290A4" keyboardType="decimal-pad" style={[styles.input, { flex: 1 }]} />
+        <TextInput value={itemPrice} onChangeText={setItemPrice} placeholder="Unit price ({currency})" placeholderTextColor="#8290A4" keyboardType="decimal-pad" style={[styles.input, { flex: 1 }]} />
         <TextInput value={quantity} onChangeText={setQuantity} placeholder="Qty" placeholderTextColor="#8290A4" keyboardType="decimal-pad" style={[styles.input, { width: 86 }]} />
       </View>
       <Pressable onPress={addCustomLine} style={styles.secondary}><Text style={styles.secondaryText}>Add line item</Text></Pressable>
 
       {lines.map((line, index) => <View key={index} style={styles.line}>
-        <View style={{ flex: 1 }}><Text style={styles.itemName}>{line.description}</Text><Text style={styles.muted}>{line.quantity} × R {line.unit_price.toFixed(2)}</Text></View>
-        <Text style={styles.price}>R {(line.quantity * line.unit_price).toFixed(2)}</Text>
+        <View style={{ flex: 1 }}><Text style={styles.itemName}>{line.description}</Text><Text style={styles.muted}>{line.quantity} × {currency} {line.unit_price.toFixed(2)}</Text></View>
+        <Text style={styles.price}>{currency} {(line.quantity * line.unit_price).toFixed(2)}</Text>
         <Pressable onPress={() => setLines(current => current.filter((_, i) => i !== index))}><Text style={styles.remove}>×</Text></Pressable>
       </View>)}
       <TextInput value={notes} onChangeText={setNotes} placeholder="Notes (optional)" placeholderTextColor="#8290A4" style={[styles.input, { minHeight: 72 }]} multiline />
-      <View style={styles.totalRow}><Text style={styles.totalLabel}>Subtotal · ZAR</Text><Text style={styles.total}>R {subtotal.toFixed(2)}</Text></View>
+      <View style={styles.totalRow}><Text style={styles.totalLabel}>Subtotal · {currency}</Text><Text style={styles.total}>{currency} {subtotal.toFixed(2)}</Text></View>
       <Text style={styles.hint}>Tax and discount are currently set to zero. Your production database validates line items, subtotal and business currency.</Text>
       <Pressable disabled={busy} onPress={createInvoice} style={styles.primary}>
         {busy ? <ActivityIndicator color="#fff" /> : <Text style={styles.primaryText}>Create invoice</Text>}
