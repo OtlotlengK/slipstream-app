@@ -12,7 +12,7 @@ export default function HomeScreen() {
 
   const signOut = async () => {
     setBusy(true);
-    const { error } = await supabase.auth.signOut();
+    const { error } = await supabase.auth.signOut({ scope: "local" });
     setBusy(false);
     if (!error) router.replace("/sign-in");
   };
