@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, Alert, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from "react-native";
 import * as Crypto from "expo-crypto";
 import { supabase } from "../../src/lib/supabase";
 
@@ -12,6 +12,7 @@ export default function InvoicesScreen() {
   const [catalogue, setCatalogue] = useState<CatalogueItem[]>([]);
   const [currency, setCurrency] = useState("ZAR");
   const [customer, setCustomer] = useState("");
+  const [dueDate, setDueDate] = useState(defaultDueDate());
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [itemName, setItemName] = useState("");
@@ -62,6 +63,8 @@ export default function InvoicesScreen() {
   const createInvoice = async () => {
     if (!customer.trim()) { Alert.alert("Customer required", "Enter the customer's name."); return; }
     if (lines.length === 0) { Alert.alert("Add an item", "Add at least one product or service to the invoice."); return; }
+    const today = localDate();
+    if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(dueDate) || dueDate < today) { Alert.alert("Check due date", "Enter a valid due date that is today or later (YYYY-MM-DD)."); return; }
     if (subtotal <= 0) { Alert.alert("Invalid total", "The invoice total must be greater than zero."); return; }
     setBusy(true);
     try {
@@ -70,14 +73,13 @@ export default function InvoicesScreen() {
       if (!user) throw new Error("Your session has expired. Please sign in again.");
       const publicToken = Array.from(await Crypto.getRandomBytesAsync(32))
         .map(byte => byte.toString(16).padStart(2, "0")).join("");
-      const now = new Date();
-      const issueDate = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-");
+      const issueDate = localDate();
       const { data, error } = await supabase.rpc("create_invoice", {
         p_customer_name: customer.trim(),
         p_customer_email: email.trim() || null,
         p_customer_phone: phone.trim() || null,
         p_issue_date: issueDate,
-        p_due_date: null,
+        p_due_date: dueDate,
         p_line_items: lines,
         p_subtotal: Number(subtotal.toFixed(2)),
         p_tax_rate: 0,
@@ -87,11 +89,15 @@ export default function InvoicesScreen() {
         p_currency: currency,
       });
       if (error) throw error;
-      const created = data as { id?: string; invoice_no?: string; total?: number; currency?: string } | null;
+      const created = data as { id?: string; invoice_no?: string; total?: number; currency?: string; public_token?: string } | null;
       if (!created?.id || !created.invoice_no) throw new Error("The invoice was not confirmed by the production service.");
-      Alert.alert("Invoice created", created.invoice_no + " has been saved to your VynoTap account.");
-      setCustomer(""); setEmail(""); setPhone(""); setLines([]); setNotes("");
+      const invoiceToken = created.public_token || publicToken;
+      const invoiceUrl = "https://www.vynotap.com/invoice.html?token=" + encodeURIComponent(invoiceToken);
+      const shareMessage = "Hello " + customer.trim() + ",\\n\\nPlease find your VynoTap invoice " + created.invoice_no + ".\\nAmount due: " + currency + " " + Number(created.total ?? subtotal).toFixed(2) + "\\nDue date: " + dueDate + "\\n\\nSecure invoice link:\\n" + invoiceUrl;
+      setCustomer(""); setEmail(""); setPhone(""); setLines([]); setNotes(""); setDueDate(defaultDueDate());
       await load();
+      try { await Share.share({ message: shareMessage, title: "VynoTap invoice " + created.invoice_no }); }
+      catch { Alert.alert("Invoice created", created.invoice_no + " was saved. You can share this secure link: " + invoiceUrl); }
     } catch (e) {
       Alert.alert("Could not create invoice", e instanceof Error ? e.message : "Please try again.");
     } finally { setBusy(false); }
@@ -106,6 +112,7 @@ export default function InvoicesScreen() {
       <TextInput value={customer} onChangeText={setCustomer} placeholder="Customer name *" placeholderTextColor="#8290A4" style={styles.input} />
       <TextInput value={email} onChangeText={setEmail} placeholder="Customer email (optional)" placeholderTextColor="#8290A4" keyboardType="email-address" autoCapitalize="none" style={styles.input} />
       <TextInput value={phone} onChangeText={setPhone} placeholder="Customer phone (optional)" placeholderTextColor="#8290A4" keyboardType="phone-pad" style={styles.input} />
+      <TextInput value={dueDate} onChangeText={setDueDate} placeholder="Due date (YYYY-MM-DD)" placeholderTextColor="#8290A4" style={styles.input} />
 
       {catalogue.length > 0 && <>
         <Text style={styles.subhead}>Choose from your shared catalogue · {currency}</Text>
@@ -147,6 +154,9 @@ export default function InvoicesScreen() {
     )}
   </ScrollView>;
 }
+
+function localDate() { const now = new Date(); return [now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-"); }
+function defaultDueDate() { const due = new Date(); due.setDate(due.getDate() + 7); return [due.getFullYear(), String(due.getMonth() + 1).padStart(2, "0"), String(due.getDate()).padStart(2, "0")].join("-"); }
 
 const styles=StyleSheet.create({
   screen:{flex:1,backgroundColor:"#0B1220"},content:{padding:20,paddingTop:58,paddingBottom:48},
