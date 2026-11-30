@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
-import { router } from "expo-router";
 import * as Crypto from "expo-crypto";
 import { supabase } from "../../src/lib/supabase";
 
@@ -69,7 +68,7 @@ export default function InvoicesScreen() {
       const { data: { user }, error: authError } = await supabase.auth.getUser();
       if (authError) throw authError;
       if (!user) throw new Error("Your session has expired. Please sign in again.");
-      const publicToken = Array.from(Crypto.getRandomBytes(32))
+      const publicToken = Array.from(await Crypto.getRandomBytesAsync(32))
         .map(byte => byte.toString(16).padStart(2, "0")).join("");
       const now = new Date();
       const issueDate = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-");
@@ -119,7 +118,7 @@ export default function InvoicesScreen() {
       <Text style={styles.subhead}>Add a custom line item</Text>
       <TextInput value={itemName} onChangeText={setItemName} placeholder="Product or service description" placeholderTextColor="#8290A4" style={styles.input} />
       <View style={styles.row}>
-        <TextInput value={itemPrice} onChangeText={setItemPrice} placeholder="Unit price ({currency})" placeholderTextColor="#8290A4" keyboardType="decimal-pad" style={[styles.input, { flex: 1 }]} />
+        <TextInput value={itemPrice} onChangeText={setItemPrice} placeholder={`Unit price (${currency})`} placeholderTextColor="#8290A4" keyboardType="decimal-pad" style={[styles.input, { flex: 1 }]} />
         <TextInput value={quantity} onChangeText={setQuantity} placeholder="Qty" placeholderTextColor="#8290A4" keyboardType="decimal-pad" style={[styles.input, { width: 86 }]} />
       </View>
       <Pressable onPress={addCustomLine} style={styles.secondary}><Text style={styles.secondaryText}>Add line item</Text></Pressable>
