@@ -12,7 +12,6 @@
       "versionCode": 1,
       "adaptiveIcon": { "backgroundColor": "#0B1220" }
     },
-    "plugins": ["expo-router"],
-    "experiments": { "typedRoutes": true }
+    "plugins": ["expo-router"]
   }
 }
