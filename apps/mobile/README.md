@@ -11,6 +11,10 @@ This is the native Android client for the existing VynoTap production service.
 - Signing into the Android app does not create a second account or copy/import records.
 - Website and Android sessions are separate device sessions for the same identity. Signing out of one device does not automatically sign out the other.
 
+## Session behavior
+
+The same Supabase identity is used on the website and Android. Each device keeps its own refreshable session; users sign in with the same credentials, while the database records are shared immediately through the same project. Signing out on one device does not automatically sign out the other.
+
 ## Production connection
 
 The app uses the production project configured in `src/lib/supabase.ts`. Override with:
