@@ -6,10 +6,10 @@ import { supabase } from "../src/lib/supabase";
 type Destination = "/sign-in" | "/(app)" | "/(app)/onboarding";
 type Stage = "Starting VynoTap…" | "Checking secure sign-in…" | "Verifying account…" | "Loading business profile…";
 
-function withTimeout<T>(promise: Promise<T>, label: string, ms = 15000): Promise<T> {
+function withTimeout<T>(operation: PromiseLike<T>, label: string, ms = 15000): Promise<T> {
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => reject(new Error(label)), ms);
-    promise.then(
+    operation.then(
       value => { clearTimeout(timer); resolve(value); },
       error => { clearTimeout(timer); reject(error); }
     );
