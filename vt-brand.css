@@ -56,3 +56,52 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 @media (prefers-reduced-motion: reduce) {
   .vt-app-loader__progress { animation: none; width: 100%; }
 }
+
+
+/* Dashboard theme bridge: keep the night-vineyard identity above legacy theme rules. */
+html[data-vt-theme="light"] body,
+html[data-vt-theme="dark"] body {
+  background: var(--vt-paper) !important;
+  color: var(--vt-ink) !important;
+}
+html[data-vt-theme="light"] body .hero,
+html[data-vt-theme="dark"] body .hero,
+html[data-vt-theme="light"] body .passport,
+html[data-vt-theme="dark"] body .passport {
+  background: linear-gradient(135deg, var(--vt-ink) 0%, var(--vt-plum-deep) 56%, #69444B 100%) !important;
+  border-color: rgba(214,194,154,.24) !important;
+}
+html[data-vt-theme="light"] body .hero:before,
+html[data-vt-theme="dark"] body .hero:before,
+html[data-vt-theme="light"] body .passport:before,
+html[data-vt-theme="dark"] body .passport:before {
+  background: linear-gradient(90deg, var(--vt-plum) 0%, var(--vt-clay) 55%, var(--vt-champagne) 100%) !important;
+}
+html[data-vt-theme="light"] body .hero .goldbtn,
+html[data-vt-theme="dark"] body .hero .goldbtn,
+html[data-vt-theme="light"] body .passport .goldbtn,
+html[data-vt-theme="dark"] body .passport .goldbtn {
+  background: var(--vt-clay) !important;
+  color: var(--vt-ink) !important;
+}
+html[data-vt-theme="light"] body .quick-toggle,
+html[data-vt-theme="dark"] body .quick-toggle {
+  background: linear-gradient(145deg, var(--vt-plum) 0%, var(--vt-plum-deep) 100%) !important;
+  border-color: rgba(214,194,154,.48) !important;
+}
+html[data-vt-theme="light"] body .notification-count,
+html[data-vt-theme="dark"] body .notification-count {
+  background: var(--vt-clay) !important;
+}
+html[data-vt-theme="light"] body .metric:before,
+html[data-vt-theme="dark"] body .metric:before {
+  background: var(--vt-plum) !important;
+}
+html[data-vt-theme="light"] body .metric:nth-child(2):before,
+html[data-vt-theme="dark"] body .metric:nth-child(2):before {
+  background: var(--vt-sage) !important;
+}
+html[data-vt-theme="light"] body .metric:nth-child(3):before,
+html[data-vt-theme="dark"] body .metric:nth-child(3):before {
+  background: var(--vt-clay) !important;
+}
