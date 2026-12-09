@@ -1,0 +1,58 @@
+/* VynoTap brand foundation: muted night-vineyard palette. */
+:root {
+  --vt-ink: #171A24;
+  --vt-plum: #56384F;
+  --vt-plum-deep: #3F293B;
+  --vt-clay: #B86F52;
+  --vt-sage: #819487;
+  --vt-champagne: #D6C29A;
+  --vt-paper: #F5F1EA;
+  --vt-stone: #D9D3C9;
+  --vt-muted: #746F6A;
+  --vt-success: #657F70;
+}
+html, body { background: var(--vt-paper); }
+body { color: var(--vt-ink); }
+.gold { color: var(--vt-plum) !important; }
+.gold-bg, .goldbtn { background: var(--vt-plum) !important; }
+.gold-bg:hover, .goldbtn:hover { background: var(--vt-plum-deep) !important; }
+.dark { background: var(--vt-ink) !important; }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--vt-champagne) 72%, transparent);
+  outline-offset: 3px;
+}
+.hero, .passport {
+  background: linear-gradient(135deg, var(--vt-ink) 0%, var(--vt-plum-deep) 56%, #69444B 100%) !important;
+}
+.hero:before, .passport:before {
+  background: linear-gradient(90deg, var(--vt-plum) 0%, var(--vt-clay) 55%, var(--vt-champagne) 100%) !important;
+}
+.hero .goldbtn, .passport .goldbtn { background: var(--vt-clay) !important; }
+.dot { background: var(--vt-success) !important; box-shadow: 0 0 0 4px rgba(129,148,135,.18) !important; }
+.pill.paid { background: #E4ECE5 !important; color: #4F6859 !important; }
+.pill.attention { background: #F3EBDD !important; color: #866B3F !important; }
+.pill.overdue { background: #F3E1DC !important; color: #8B4E43 !important; }
+.quick-toggle { background: linear-gradient(145deg, var(--vt-plum) 0%, var(--vt-plum-deep) 100%) !important; border-color: rgba(214,194,154,.48) !important; }
+.quick-toggle:hover { background: linear-gradient(145deg, #69445D 0%, var(--vt-plum) 100%) !important; }
+.notification-count { background: var(--vt-clay) !important; }
+.input:focus { border-color: var(--vt-plum) !important; box-shadow: 0 0 0 3px rgba(86,56,79,.16) !important; }
+.vt-app-loader {
+  position: fixed; inset: 0; z-index: 2147483000; display: grid; place-items: center;
+  background: var(--vt-ink); color: #F7F2E9; opacity: 1; transition: opacity .24s ease;
+}
+.vt-app-loader.is-ready { opacity: 0; pointer-events: none; }
+.vt-app-loader__inner { display: grid; justify-items: center; gap: 12px; text-align: center; }
+.vt-app-loader__mark {
+  width: 58px; height: 58px; display: grid; place-items: center; border-radius: 18px;
+  color: var(--vt-ink); background: linear-gradient(145deg, var(--vt-champagne), var(--vt-clay));
+  font: 900 20px/1 ui-sans-serif, system-ui, sans-serif; letter-spacing: -.08em;
+  box-shadow: 0 14px 32px rgba(0,0,0,.25);
+}
+.vt-app-loader__brand { font: 900 13px/1 ui-sans-serif, system-ui, sans-serif; letter-spacing: .22em; }
+.vt-app-loader__message { color: #C7BFB2; font-size: 11px; }
+.vt-app-loader__track { width: 132px; height: 3px; overflow: hidden; border-radius: 999px; background: rgba(255,255,255,.14); }
+.vt-app-loader__progress { width: 45%; height: 100%; border-radius: inherit; background: var(--vt-clay); animation: vt-loader-progress 1.2s ease-in-out infinite; }
+@keyframes vt-loader-progress { 0% { transform: translateX(-120%); } 100% { transform: translateX(310%); } }
+@media (prefers-reduced-motion: reduce) {
+  .vt-app-loader__progress { animation: none; width: 100%; }
+}
