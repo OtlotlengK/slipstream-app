@@ -94,9 +94,9 @@
     const badges = document.querySelectorAll('[data-verification-badge]');
     const title = document.querySelector('[data-verification-title]');
     const assurance = document.querySelector('[data-verification-assurance]');
-    badges.forEach(b => { b.textContent = verified ? '✓ Verified' : 'Verification pending'; b.classList.toggle('pending', !verified); });
-    if (title) title.textContent = verified ? 'Verified identity' : 'Business identity';
-    if (assurance) assurance.textContent = verified ? 'Identity verified by VynoTap' : 'Identity record available';
+    badges.forEach(b => { b.textContent = verified ? '✓ Passport link verified' : 'Passport link unavailable'; b.classList.toggle('pending', !verified); });
+    if (title) title.textContent = verified ? 'Verified passport link' : 'Business passport';
+    if (assurance) assurance.textContent = verified ? 'Record matched by secure token' : 'Identity record available';
   }
 
   function addContactActions(row) {
@@ -154,7 +154,7 @@
       $('app').classList.remove('hidden');
       $('business').textContent = row.business_name;
       renderLogo(row);
-      $('intro').textContent = row.description || 'A public Business Passport with verified details for this business.';
+      $('intro').textContent = row.description || 'A public Business Passport with details matched by a secure VynoTap token.';
       $('profile').textContent = row.trading_name || row.business_name;
       $('phone').textContent = row.business_phone || 'Not provided';
       $('receipts').textContent = Number(row.receipt_count || 0).toLocaleString('en-ZA');
