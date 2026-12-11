@@ -135,3 +135,21 @@ html[data-vt-theme="dark"] body .metric:nth-child(3):before {
 .vt-wordmark img { width:28px; height:28px; border-radius:9px; box-shadow:0 5px 14px rgba(23,26,36,.14); }
 .vt-wordmark span { line-height:1; }
 @media(max-width:480px){ .vt-wordmark { gap:8px; letter-spacing:.12em; font-size:13px; } .vt-wordmark img { width:25px; height:25px; border-radius:8px; } }
+
+
+/* App-wide visual reset: legacy pages inherit the same VynoTap vineyard language. */
+:root { --brand: var(--vt-plum); --brand-light: var(--vt-clay); --paper: var(--vt-paper); --line: var(--vt-stone); }
+body { background: var(--vt-paper) !important; color: var(--vt-ink) !important; }
+[class*="bg-[#0F766E]"], [class*="bg-[#14B8A6]"], [class*="bg-teal-"] { background-color: var(--vt-plum) !important; }
+[class*="hover:bg-[#14B8A6]"]:hover, [class*="hover:bg-[#115E59]"]:hover, [class*="hover:bg-teal-"]:hover { background-color: var(--vt-plum-deep) !important; }
+[class*="text-[#0F766E]"], [class*="text-[#14B8A6]"], [class*="text-teal-"] { color: var(--vt-plum) !important; }
+[class*="border-[#0F766E]"], [class*="border-[#14B8A6]"], [class*="border-teal-"] { border-color: var(--vt-plum) !important; }
+.brandbtn, .issue-btn, .primary-action, .primary, .gold-bg, .goldbtn { background: var(--vt-plum) !important; color: #fff !important; }
+.brandbtn:hover, .issue-btn:hover, .primary-action:hover, .primary:hover, .gold-bg:hover, .goldbtn:hover { background: var(--vt-plum-deep) !important; }
+.add, .secondary-action { color: var(--vt-plum) !important; border-color: var(--vt-clay) !important; background: color-mix(in srgb, var(--vt-paper) 78%, var(--vt-clay)) !important; }
+.vault-hero, .preview-card:before, .hero, .passport { background-color: var(--vt-ink) !important; }
+input, select, textarea, .input, .search { background-color: color-mix(in srgb, var(--vt-paper) 82%, white) !important; border-color: var(--vt-stone) !important; color: var(--vt-ink) !important; }
+input:focus, select:focus, textarea:focus, .input:focus, .search:focus { border-color: var(--vt-plum) !important; box-shadow: 0 0 0 3px rgba(86,56,79,.16) !important; }
+header.bg-\\[\\#0F172A\\], header.bg-\\[\\#111C1B\\], header.bg-\\[\\#17201F\\] { background: var(--vt-ink) !important; }
+.vt-wordmark { color: var(--vt-paper) !important; }
+.vt-wordmark img { box-shadow: 0 5px 14px rgba(23,26,36,.28); }
