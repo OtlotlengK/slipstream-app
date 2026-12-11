@@ -198,3 +198,10 @@ html[data-vt-theme="dark"] .vt-toast { background: #241D28 !important; color: va
   .quick-toggle:active { transform: scale(.97) !important; }
   .quick-link { min-height: 60px; }
 }
+
+
+/* Hero copy accents stay within the vineyard palette in both modes. */
+.hero-kicker { color: var(--vt-champagne) !important; }
+.hero-accent { color: var(--vt-clay) !important; }
+html[data-vt-theme="dark"] .hero-kicker { color: var(--vt-champagne) !important; }
+html[data-vt-theme="dark"] .hero-accent { color: var(--vt-champagne) !important; }
