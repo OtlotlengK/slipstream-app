@@ -1,13 +1,13 @@
 {
   "name": "VynoTap",
-  "short_name": "Vyno",
+  "short_name": "VynoTap",
   "description": "VynoTap business receipts, invoices and transaction verification.",
   "start_url": "/login.html",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#0F172A",
-  "theme_color": "#2B2A6B",
+  "background_color": "#171A24",
+  "theme_color": "#56384F",
   "icons": [
     {
       "src": "/icons/vynotap.svg",
