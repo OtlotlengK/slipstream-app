@@ -23,7 +23,7 @@
 <div class="eyebrow">VynoTap</div>
 <h1 id="title">Email verified</h1>
 <p id="message" class="muted">Your email address has been verified. Your VynoTap account is ready.</p>
-<a id="action" class="btn" href="/login.html">Continue to VynoTap</a>
+<a id="action" class="btn" href="/apps/auth/login.html">Continue to VynoTap</a>
 </main>
 <script>
 const db=window.VT.createSupabaseClient();
@@ -42,7 +42,7 @@ async function init(){
   const {data:{session}}=await db.auth.getSession();
   if(session){
     document.getElementById('action').href='/index.html';
-    setTimeout(()=>location.href='/index.html',1200);
+    setTimeout(()=>location.href='/dashboard-v2.html',1200);
   }
 }
 init();
