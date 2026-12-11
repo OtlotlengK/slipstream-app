@@ -205,3 +205,29 @@ html[data-vt-theme="dark"] .vt-toast { background: #241D28 !important; color: va
 .hero-accent { color: var(--vt-clay) !important; }
 html[data-vt-theme="dark"] .hero-kicker { color: var(--vt-champagne) !important; }
 html[data-vt-theme="dark"] .hero-accent { color: var(--vt-champagne) !important; }
+
+
+/* Keep dashboard hero copy crisp over the decorative glow. */
+.hero > .relative.z-10 {
+  isolation: isolate;
+  padding: 2px;
+}
+.hero > .relative.z-10::before {
+  content: "";
+  position: absolute;
+  inset: -10px -14px;
+  z-index: -1;
+  border-radius: 20px;
+  background: rgba(23, 26, 36, .42);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, .12);
+}
+.hero .hero-copy {
+  color: #E8E2D8 !important;
+}
+html[data-vt-theme="dark"] .hero > .relative.z-10::before {
+  background: rgba(15, 18, 27, .58);
+}
+html[data-vt-theme="dark"] .hero:after {
+  border-color: rgba(214, 194, 154, .10);
+  box-shadow: 0 0 0 58px rgba(214, 194, 154, .018), 0 0 0 116px rgba(214, 194, 154, .009);
+}
