@@ -64,7 +64,7 @@ export default function InvoicesScreen() {
     if (!customer.trim()) { Alert.alert("Customer required", "Enter the customer's name."); return; }
     if (lines.length === 0) { Alert.alert("Add an item", "Add at least one product or service to the invoice."); return; }
     const today = localDate();
-    if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(dueDate) || dueDate < today) { Alert.alert("Check due date", "Enter a valid due date that is today or later (YYYY-MM-DD)."); return; }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dueDate) || dueDate < today) { Alert.alert("Check due date", "Enter a valid due date that is today or later (YYYY-MM-DD)."); return; }
     if (subtotal <= 0) { Alert.alert("Invalid total", "The invoice total must be greater than zero."); return; }
     setBusy(true);
     try {
@@ -93,7 +93,7 @@ export default function InvoicesScreen() {
       if (!created?.id || !created.invoice_no) throw new Error("The invoice was not confirmed by the production service.");
       const invoiceToken = created.public_token || publicToken;
       const invoiceUrl = "https://www.vynotap.com/invoice.html?token=" + encodeURIComponent(invoiceToken);
-      const shareMessage = "Hello " + customer.trim() + ",\\n\\nPlease find your VynoTap invoice " + created.invoice_no + ".\\nAmount due: " + currency + " " + Number(created.total ?? subtotal).toFixed(2) + "\\nDue date: " + dueDate + "\\n\\nSecure invoice link:\\n" + invoiceUrl;
+      const shareMessage = "Hello " + customer.trim() + ",\n\nPlease find your VynoTap invoice " + created.invoice_no + ".\nAmount due: " + currency + " " + Number(created.total ?? subtotal).toFixed(2) + "\nDue date: " + dueDate + "\n\nSecure invoice link:\n" + invoiceUrl;
       setCustomer(""); setEmail(""); setPhone(""); setLines([]); setNotes(""); setDueDate(defaultDueDate());
       await load();
       try { await Share.share({ message: shareMessage, title: "VynoTap invoice " + created.invoice_no }); }
