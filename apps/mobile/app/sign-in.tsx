@@ -61,7 +61,7 @@ export default function SignInScreen() {
     const { error } = await supabase.auth.resetPasswordForEmail(email.trim());
     if (error) throw error;
     setMode("recover");
-    setNotice("Enter the six-digit password reset code sent to your email.");
+    setNotice("Enter the eight-digit password reset code sent to your email.");
   });
 
   const finishRecovery = () => run(async () => {
