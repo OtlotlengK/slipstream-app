@@ -65,7 +65,7 @@ export default function SignInScreen() {
   });
 
   const finishRecovery = () => run(async () => {
-    if (!/^\d{6}$/.test(code)) throw new Error("Enter the six-digit code.");
+    if (!/^\d{8}$/.test(code)) throw new Error("Enter the eight-digit code.");
     const { error: verifyError } = await supabase.auth.verifyOtp({
       email: email.trim(), token: code, type: "recovery",
     });
@@ -107,7 +107,7 @@ export default function SignInScreen() {
             <Field label={mode === "recover" ? "New password" : "Password"} value={password} onChangeText={setPassword} secureTextEntry />
           )}
           {(mode === "verify" || mode === "recover") && (
-            <Field label="six-digit email code" value={code} onChangeText={v => setCode(v.replace(/\D/g, "").slice(0, 6))} keyboardType="number-pad" />
+            <Field label={mode === "recover" ? "Eight-digit password reset code" : "Six-digit email verification code"} value={code} onChangeText={v => setCode(v.replace(/\D/g, "").slice(0, mode === "recover" ? 8 : 6))} keyboardType="number-pad" />
           )}
           {!!error && <Text style={styles.error}>{error}</Text>}
           {!!notice && <Text style={styles.notice}>{notice}</Text>}
