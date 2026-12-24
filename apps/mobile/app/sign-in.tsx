@@ -41,12 +41,12 @@ export default function SignInScreen() {
     });
     if (error) throw error;
     if (data.session) router.replace("/");
-    else { setMode("verify"); setNotice("Your account has been created. Enter the eight-digit code sent to your email."); }
+    else { setMode("verify"); setNotice("Your account has been created. Enter the six-digit code sent to your email."); }
   });
 
   const verify = () => run(async () => {
-    if (!/^\d{8}$/.test(code)) throw new Error("Enter the eight-digit verification code.");
-    const { error } = await supabase.auth.verifyOtp({ email: email.trim(), token: code, type: "signup" });
+    if (!/^\d{6}$/.test(code)) throw new Error("Enter the six-digit verification code.");
+    const { error } = await supabase.auth.verifyOtp({ email: email.trim(), token: code, type: "email" });
     if (error) throw error;
     router.replace("/");
   });
@@ -61,11 +61,11 @@ export default function SignInScreen() {
     const { error } = await supabase.auth.resetPasswordForEmail(email.trim());
     if (error) throw error;
     setMode("recover");
-    setNotice("Enter the eight-digit password reset code sent to your email.");
+    setNotice("Enter the six-digit password reset code sent to your email.");
   });
 
   const finishRecovery = () => run(async () => {
-    if (!/^\d{8}$/.test(code)) throw new Error("Enter the eight-digit code.");
+    if (!/^\d{6}$/.test(code)) throw new Error("Enter the six-digit code.");
     const { error: verifyError } = await supabase.auth.verifyOtp({
       email: email.trim(), token: code, type: "recovery",
     });
@@ -107,7 +107,7 @@ export default function SignInScreen() {
             <Field label={mode === "recover" ? "New password" : "Password"} value={password} onChangeText={setPassword} secureTextEntry />
           )}
           {(mode === "verify" || mode === "recover") && (
-            <Field label="Eight-digit email code" value={code} onChangeText={v => setCode(v.replace(/\D/g, "").slice(0, 8))} keyboardType="number-pad" />
+            <Field label="six-digit email code" value={code} onChangeText={v => setCode(v.replace(/\D/g, "").slice(0, 6))} keyboardType="number-pad" />
           )}
           {!!error && <Text style={styles.error}>{error}</Text>}
           {!!notice && <Text style={styles.notice}>{notice}</Text>}
