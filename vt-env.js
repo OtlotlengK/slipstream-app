@@ -9,7 +9,8 @@
     'www.vynotap.com',
     'slipstream-app-sigma.vercel.app',
     'slipstream-app-clips4.vercel.app',
-    'slipstream-app-git-main-clips4.vercel.app'
+    'slipstream-app-git-main-clips4.vercel.app',
+    'slipstream-app-jbxe-git-ui-vynotap-night-vineyard-clips4.vercel.app'
   ]);
   if (!isNativeAndroid && !productionHosts.has(host)) {
     throw new Error('VynoTap is configured for production only. This host is not authorised.');
