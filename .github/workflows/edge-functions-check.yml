@@ -33,10 +33,10 @@ jobs:
         run: deno check supabase/functions/analyze-pop/index.ts
 
       - name: Type-check public invoice
-        run: deno check supabase/functions/public-invoice/index.ts
+        run: deno check --node-modules-dir=auto supabase/functions/public-invoice/index.ts
 
       - name: Type-check public receipt verification
-        run: deno check supabase/functions/public-verify/index.ts
+        run: deno check --node-modules-dir=auto supabase/functions/public-verify/index.ts
 
       - name: Type-check POP upload
         run: deno check supabase/functions/invoice-pop-upload/index.ts
