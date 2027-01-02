@@ -81,7 +81,8 @@ Deno.serve(async (req) => {
     // that do not provide Content-Length.
     const requestBody = await readBoundedBody(req, MAX_MULTIPART_BYTES);
     if (!requestBody) return json({ error: 'request_too_large' }, 413);
-    const form = await new Response(requestBody, { headers: { 'Content-Type': ct } }).formData();
+    const multipartBody = requestBody.buffer.slice(requestBody.byteOffset, requestBody.byteOffset + requestBody.byteLength) as ArrayBuffer;
+    const form = await new Response(multipartBody, { headers: { 'Content-Type': ct } }).formData();
     const token = String(form.get('token') || '').trim().toLowerCase();
     const file = form.get('file');
     if (!/^[a-f0-9]{64}$/.test(token)) return json({ error: 'invalid_token' }, 400);
